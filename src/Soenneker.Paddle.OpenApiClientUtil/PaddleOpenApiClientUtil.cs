@@ -18,9 +18,10 @@ public sealed class PaddleOpenApiClientUtil : IPaddleOpenApiClientUtil
 
     public PaddleOpenApiClientUtil(IPaddleOpenApiHttpClient httpClientUtil)
     {
-        _client = new AsyncSingleton<PaddleOpenApiClient>(async token =>
+        _client = new AsyncSingleton<PaddleOpenApiClient>(httpClientUtil, static async (state, token) =>
         {
-            HttpClient httpClient = await httpClientUtil.Get(token).NoSync();
+            var clientProvider = (IPaddleOpenApiHttpClient)state;
+            HttpClient httpClient = await clientProvider.Get(token).NoSync();
 
             var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
 
